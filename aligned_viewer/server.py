@@ -7,6 +7,7 @@ from aiohttp import web
 import aiohttp 
 from pathlib import Path
 import argparse
+import sys
 
 
 import asyncio
@@ -51,7 +52,9 @@ app.add_routes([web.get('/', handle),
 app.router.add_static('/assets', path=THIS_PATH / "assets", show_index=True)
 
 def run_server(args): 
-    
+    if not args.directory.is_dir():
+        print(f"Provided directory '{args.directory}' is not a directory, bailing out.")
+        sys.exit(1)
     #app["pipeline"] = pipeline_worker
     app["directory"] = args.directory
     
@@ -66,6 +69,10 @@ def run_server(args):
                 values.append((f, audio_candidate))
     values = sorted(values)
     app["files"] = dict(values)
+
+    if not values:
+        print(f"Did not find any files in directory '{args.directory}', preventing hosting empty page.")
+        sys.exit(2)
 
     web.run_app(app, port=port)
 

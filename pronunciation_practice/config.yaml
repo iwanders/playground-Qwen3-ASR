@@ -1,0 +1,6 @@
+pronunciation_practice:
+  language: english
+  skip_tokens:
+    # Allows skipping over tokens in the scoring function.
+    - 11 # ,
+    - 13 # .

@@ -50,6 +50,9 @@ class FileDataTree(DataTree):
                     self._entries.append(FileDataEntry(transcript_path=transcript_file, audio_path=filename))
         # Call a prune to discard directories without entries.
         self._prune()
+        # Sort by name.
+        self._children.sort(key=lambda x: x.name())
+        self._entries.sort(key=lambda x: x.name())
         
 
     def _prune(self) -> bool:
@@ -76,10 +79,10 @@ class FileDataTree(DataTree):
 
     def rtree(self, indent=0):
         for z in self.children():
-            print(" " * indent + z.name() + ":")
+            print(" " * (indent) + z.name() + ":")
             z.rtree(indent+1)
         for e in self.entries():
-            print(" " * indent + f" {e.name()} : {e.audio().name}")
+            print(" " * indent + f"{e.name()} : {e.audio().name}")
 
 
 if __name__ == "__main__":

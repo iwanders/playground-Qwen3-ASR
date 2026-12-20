@@ -2,6 +2,7 @@
 
 from pydantic import BaseModel
 from abc import ABC, abstractmethod
+from pathlib import Path
 
 class DataEntry(ABC):
     @abstractmethod

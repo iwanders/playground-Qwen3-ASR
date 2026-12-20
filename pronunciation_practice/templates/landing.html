@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Landing{% endblock %}
+{% block content %}
+    Children:
+  <ul>
+  {% for path in children %}
+    <li><a href="tree/{{ path }}">{{ path }}</a></li>
+  {% endfor %}
+  </ul>
+  Entries:
+  <ul>
+  {% for path in entries %}
+    <li><a href="entry/{{ path }}">{{ path }}</a></li>
+  {% endfor %}
+  </ul>
+{% endblock %}

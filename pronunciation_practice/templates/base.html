@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}My Website{% endblock %}</title>
+
+    <!-- Global Stylesheet -->
+    <style>
+    .center_results {
+        display: grid;
+        place-items: center; /* Centers both directions at once */
+    }
+    .center_results table  {
+        text-align: center;
+        empty-cells: show;
+        table-layout: fixed;
+        width: 50%; /* Required for fixed layout to calculate spacing properly */
+
+    }
+    .center_results table td  {
+        flex: 1 1 0%;   /* Grow equally, shrink equally, start at 0% base width */
+        min-width: 0;   /* Overrides the default 'min-content' sizing behavior */
+
+        flex-grow: 1;
+        flex-basis: 0;
+    }
+    .score_success {
+        display: inline-block;
+        background-color: #aaFFaa;
+        padding: 6px 8px;
+        border-radius: 6px;
+    }
+
+    /* Add spacing between cells on smaller screens */
+    @media (max-width: 768px) {
+        .center_results table  {
+            width: 100%;
+        }
+    }
+    </style>
+
+    <!-- Page-Specific Styles -->
+    {% block extra_styles %}{% endblock %}
+</head>
+<body>
+    <p>
+        <a href="/">home</a> - {% block page_crumb %}{% endblock %}
+    </p>
+    <!-- Persistent Header -->
+
+    <!-- Main Content Area -->
+    <main>
+        {% block content %}
+        <!-- Child templates inject content here -->
+        {% endblock %}
+    </main>
+
+
+</body>
+</html>

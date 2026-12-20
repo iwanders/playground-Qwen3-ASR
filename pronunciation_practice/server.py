@@ -22,6 +22,9 @@ import yaml
 import json
 
 from .model import DataEntry, DataTree, PracticeConfig
+from .data_filetree import FileDataTree
+
+from .pages import landing, page_tree
 
 import io
 from qwen3_asr_support.pipeline_worker import TestAbstraction, PipelineWorker, PipelineAbstraction, AsyncTask, TaskType
@@ -33,8 +36,11 @@ async def handle(request):
             z = f.read()
             z = z.replace("/*INSERT_SKIP_TOKENS*/", ",".join(str(a) for a in request.app["config"].skip_tokens))
         return web.Response(text=z, content_type = "text/javascript")
+    elif request.path.startswith("/tree"):
+        return page_tree(request)
     elif request.path == "/":
         print("landing")
+        return landing(request)
         return web.FileResponse(THIS_PATH/'index.html')
     
 
@@ -100,6 +106,7 @@ app = web.Application()
 app.add_routes([
                 web.get('/', handle),
                 web.get('/main.js', handle),
+                web.get('/tree/{path:.+}', handle),
                 web.get('/download/{path:.+}', handle_download),
                 web.get('/ws', websocket_handler)])
 app.router.add_static('/assets', path=THIS_PATH / "assets", show_index=True)
@@ -110,7 +117,6 @@ def run_server(args):
         d = yaml.safe_load(f.read())
         config = PracticeConfig.model_validate(d["pronunciation_practice"])
 
-    print(config)
     app["config"] = config
     
     
@@ -170,6 +176,7 @@ if __name__ == '__main__':
     parser_run_asr_aligned.add_argument("--idle-duration",  type=float,  default=30, help="The idle duration after which the model is moved to cpu." )
     parser_run_asr_aligned.add_argument("--config",  type=Path,  default=Path(THIS_PATH / "config.yaml"), help="The configuration file to load." )
     parser_run_asr_aligned.add_argument("--dump-tokenizer",   default=False, action="store_true", help="dump tokenizer to /tmp/" )
+    parser_run_asr_aligned.add_argument("data_dir",   nargs="?", default=Path(".."), help="Directory in which to find the data." )
     
     
     parser_run_asr_aligned.add_argument("--port",  type=int,  default=8000, help="Port to bind to." )
@@ -180,7 +187,10 @@ if __name__ == '__main__':
 
 
     args = parser.parse_args()
-    
+
+    # Parse the data tree and mount it into the application.
+    content = FileDataTree(args.data_dir)
+    app["content"] = content
 
     # Execute the selected command's function
     if args.command:

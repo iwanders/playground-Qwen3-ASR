@@ -5,7 +5,7 @@ import sys
 from pathlib import Path
 THIS_PATH = Path(__file__).parent.absolute()
 print(THIS_PATH)
-sys.path.insert(0, THIS_PATH.parent)
+sys.path.insert(0, str(THIS_PATH.parent))
 import common
 
 # Rest of includes here.
@@ -20,6 +20,8 @@ from torchcodec.decoders import AudioDecoder
 import asyncio
 import yaml
 import json
+
+from .model import DataEntry, DataTree, PracticeConfig
 
 import io
 from qwen3_asr_support.pipeline_worker import TestAbstraction, PipelineWorker, PipelineAbstraction, AsyncTask, TaskType
@@ -93,17 +95,14 @@ async def websocket_handler(request):
 
     return ws
 
+
 app = web.Application()
-app.add_routes([web.get('/', handle),
+app.add_routes([
+                web.get('/', handle),
                 web.get('/main.js', handle),
                 web.get('/download/{path:.+}', handle_download),
                 web.get('/ws', websocket_handler)])
 app.router.add_static('/assets', path=THIS_PATH / "assets", show_index=True)
-
-from pydantic import BaseModel
-class PracticeConfig(BaseModel):
-    skip_tokens: list[int] = []
-    language: str
 
 def run_server(args):
 

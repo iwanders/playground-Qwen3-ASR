@@ -24,7 +24,7 @@ import json
 from .model import DataEntry, DataTree, PracticeConfig
 from .data_filetree import FileDataTree
 
-from .pages import landing, page_tree
+from .pages import landing, page_tree, page_entry
 
 import io
 from qwen3_asr_support.pipeline_worker import TestAbstraction, PipelineWorker, PipelineAbstraction, AsyncTask, TaskType
@@ -38,6 +38,8 @@ async def handle(request):
         return web.Response(text=z, content_type = "text/javascript")
     elif request.path.startswith("/tree"):
         return page_tree(request)
+    elif request.path.startswith("/entry"):
+        return page_entry(request)
     elif request.path == "/":
         print("landing")
         return landing(request)
@@ -107,6 +109,7 @@ app.add_routes([
                 web.get('/', handle),
                 web.get('/main.js', handle),
                 web.get('/tree/{path:.+}', handle),
+                web.get('/entry/{path:.+}', handle),
                 web.get('/download/{path:.+}', handle_download),
                 web.get('/ws', websocket_handler)])
 app.router.add_static('/assets', path=THIS_PATH / "assets", show_index=True)

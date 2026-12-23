@@ -38,6 +38,7 @@ def render_page_tree(request, path):
     data = {
             "children": [c.name() for c in content.children()],
             "entries": [c.name() for c in content.entries()],
+            "path_here": str(path).replace("/tree/",""),
         }
     rendered_output = template.render(data)
     return web.Response(text=rendered_output, content_type = "text/html")
@@ -51,6 +52,14 @@ def landing(request) -> web.Response:
     return web.Response(text=rendered_output, content_type = "text/html")
  
 def page_tree(request) -> web.Response:
+    return render_page_tree(request, path = request.path)
+    template = env.get_template("landing.html")
+    data = { }
+    rendered_output = template.render(data)
+    return web.Response(text=rendered_output, content_type = "text/html")
+ 
+def page_entry(request) -> web.Response:
+    raise web.HTTPNotFound(text=f"yay   found")
     return render_page_tree(request, path = request.path)
     template = env.get_template("landing.html")
     data = { }

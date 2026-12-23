@@ -4,13 +4,13 @@
     Children:
   <ul>
   {% for path in children %}
-    <li><a href="tree/{{ path }}">{{ path }}</a></li>
+    <li><a href="/tree/{{ path }}">{{ path }}</a></li>
   {% endfor %}
   </ul>
   Entries:
   <ul>
   {% for path in entries %}
-    <li><a href="entry/{{ path }}">{{ path }}</a></li>
+    <li><a href="/entry/{{ path_here }}{{ path }}">{{ path }}</a></li>
   {% endfor %}
   </ul>
 {% endblock %}

@@ -3,6 +3,8 @@ from .model import DataEntry, DataTree, PracticeConfig
 from pathlib import Path
 
 
+from dataclasses import dataclass 
+
 import json
 
 
@@ -85,8 +87,58 @@ class FileDataTree(DataTree):
             print(" " * indent + f"{e.name()} : {e.audio().name}")
 
 
+@dataclass
+class TreePosition:
+    item: DataEntry | FileDataTree
+    next_item: DataEntry | FileDataTree | None
+    previous_item: DataEntry | FileDataTree | None
+    parent_item: FileDataTree | None
+
+def determine_tree_position(content: FileDataTree, path) -> TreePosition | None:
+    # Perform the lookup.
+    chunked = path.split("/")
+    # Drop the empty one at the start?
+    chunked = [a for a in chunked  if a]
+    previous_item = None
+    next_item = None
+    parent_item = None
+    while chunked:
+        found = False
+        children = content.children()
+        for i, c in enumerate(children):
+            if c.name() == chunked[0]:
+                found = True
+                if chunked:
+                    chunked = chunked[1:]
+                parent_item = content
+                content = c
+                next_item = children[i+1] if i+1 < len(children) else None
+                previous_item = children[i-1] if i-1 >0 else None
+                break 
+        if not found:
+            entries = content.entries()
+            for i, e in enumerate(entries):
+                if e.name() == chunked[0]:
+                    found = True
+                    if chunked:
+                        chunked = chunked[1:]
+                    parent_item = content
+                    content = e
+                    next_item = entries[i+1] if i+1 < len(entries) else None
+                    previous_item = entries[i-1] if i-1 >0 else None
+                    break 
+        if not found:
+            return None
+        
+    return TreePosition(item=content, next_item=next_item, previous_item=previous_item, parent_item=parent_item)
+
+
 if __name__ == "__main__":
     import sys
     
     t = FileDataTree(Path(sys.argv[1]))
     t.rtree()
+
+    for path in sys.argv[2:]:
+        z = determine_tree_position(t, path)
+        print(f"looked up: {path} -> {z}")

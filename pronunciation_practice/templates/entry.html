@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Learn {{ title }}{% endblock %}
+{% block extra_styles %}
+<style>
+    /* Center the content paragraphs, matching #scored_asr below them */
+    .learnable-content p {
+        text-align: center;
+    }
+    /* Previous stays on the left, Next is pushed to the right edge.
+       margin-left:auto also handles the case where only Next exists. */
+    .learnable-nav {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+    }
+    .learnable-next {
+        margin-left: auto;
+    }
+</style>
+{% endblock %}
+{% block page_crumb %}
+ <a href="/tree/{{ path }}/..">{{ lesson }}</a> - <a href="/entry/THISTHING">Learn {{ title }}</a>
+{% endblock %}
+{% block content %}
+    <nav class="learnable-nav">
+        {% if learnable_previous %}
+        <a class="learnable-prev" href="{{ learnable_previous }}">Previous Learnable</a>
+        {% endif %}
+        {% if learnable_next %}
+        <a class="learnable-next" href="{{ learnable_next }}">Next Learnable</a>
+        {% endif %}
+    </nav>
+    <section class="learnable-content">
+        {% for z in texts %}
+
+            <p>
+                {{ z }}
+            </p>
+        {% endfor %}
+        {% if learnable  %}
+        <p>
+            <audio controls src="/download/{{ learnable.audio }}" id="reference_audio" autoplay ></audio>
+
+            <button id="uploadReference">Upload Reference Audio</button>
+        </p>
+        {% endif %}
+    </section>
+
+        <script>
+        {% if expected_tokens %}
+        let EXPECTED_TOKENS = {{ expected_tokens }};
+        {% else %}
+        let EXPECTED_TOKENS = [];
+        {% endif %}
+        const EXPECTED_LANGUAGE = "{{ expected_language }} ";
+        </script>
+
+
+        <script src="/assets/ort.js"></script>
+        <script src="/assets/index.browser.js"></script>
+
+        <div id="scored_asr" class="center_results">
+
+        </div>
+
+        <div id="rawlog">
+
+        </div>
+        <script src="/main.js"></script>
+
+{% endblock %}

@@ -9,6 +9,7 @@ THIS_PATH = Path(__file__).parent.absolute()
 env = Environment(loader=FileSystemLoader(THIS_PATH/"templates"))
 
 
+
 def render_page_tree(request, path):
     content = request.app["content"]
     # Perform the lookup.
@@ -59,9 +60,7 @@ def page_tree(request) -> web.Response:
     return web.Response(text=rendered_output, content_type = "text/html")
  
 def page_entry(request) -> web.Response:
-    raise web.HTTPNotFound(text=f"yay   found")
-    return render_page_tree(request, path = request.path)
-    template = env.get_template("landing.html")
+    template = env.get_template("entry.html")
     data = { }
     rendered_output = template.render(data)
     return web.Response(text=rendered_output, content_type = "text/html")

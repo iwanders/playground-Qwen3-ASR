@@ -36,8 +36,8 @@ async def handle(request):
             z = f.read()
             z = z.replace("/*INSERT_SKIP_TOKENS*/", ",".join(str(a) for a in request.app["config"].skip_tokens))
         return web.Response(text=z, content_type = "text/javascript")
-    elif request.path.startswith("/tree"):
-        return page_tree(request)
+    # elif request.path.startswith("/tree"):
+    #     return page_tree(request)
     elif request.path.startswith("/entry"):
         return page_entry(request)
     elif request.path == "/":
@@ -108,8 +108,8 @@ app = web.Application()
 app.add_routes([
                 web.get('/', handle),
                 web.get('/main.js', handle),
-                web.get('/tree/{path:.+}', handle),
                 web.get('/entry/{path:.+}', handle),
+                #web.get('/entry/{path:.+}', handle),
                 web.get('/download/{path:.+}', handle_download),
                 web.get('/ws', websocket_handler)])
 app.router.add_static('/assets', path=THIS_PATH / "assets", show_index=True)

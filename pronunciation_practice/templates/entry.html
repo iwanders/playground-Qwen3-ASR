@@ -19,20 +19,19 @@
 </style>
 {% endblock %}
 {% block page_crumb %}
- <a href="/tree/{{ path }}/..">{{ lesson }}</a> - <a href="/entry/THISTHING">Learn {{ title }}</a>
+ <a href="{{ path_here }}/..">{{ parent_item.name() }}</a> - <a href="{{ path_here }}">Learn {{ item.name() }}</a>
 {% endblock %}
 {% block content %}
     <nav class="learnable-nav">
-        {% if learnable_previous %}
-        <a class="learnable-prev" href="{{ learnable_previous }}">Previous Learnable</a>
+        {% if previous_item %}
+        <a class="learnable-prev" href="{{ previous_item.name() }}">Previous Learnable</a>
         {% endif %}
-        {% if learnable_next %}
-        <a class="learnable-next" href="{{ learnable_next }}">Next Learnable</a>
+        {% if next_item %}
+        <a class="learnable-next" href="{{ next_item.name() }}">Next Learnable</a>
         {% endif %}
     </nav>
     <section class="learnable-content">
         {% for z in texts %}
-
             <p>
                 {{ z }}
             </p>

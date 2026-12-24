@@ -32,7 +32,8 @@ def render_page(request, path):
         template = env.get_template("entry.html")
     else:
         raise NotImplementedError("dont have page template, item was incorrect type?")
-        
+
+    print(content)
     data = {
             "item": content.item,
             "next_item": content.next_item,

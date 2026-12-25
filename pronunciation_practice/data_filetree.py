@@ -34,20 +34,23 @@ FILE_DATA_PRONUNCIATION_HANDLERS = [
 
 
 try:
-    import mochi_cards_deck
-    print("found mochi card module, handling decks found!")
-    # Open the deck.
-    def mochi_deck_handler(mochi_file: Path) -> None | DataEntry | DataTree:
-        if mochi_file.suffix != ".mochi":
-            return None
-        print("yes!")
-        loaded_mochi = mochi_cards_deck.MochiFile.load_file(mochi_file)
-        decks = loaded_mochi.decks()
-        for d in decks:
-            print(d)
-        for t in loaded_mochi.templates():
-            print(t)
-    FILE_DATA_PRONUNCIATION_HANDLERS.append(mochi_deck_handler)
+    import os
+    if os.environ.get("PRONUNCIATION_MOCHI_MIXIN", False):
+        import mochi_cards_deck
+        print("found mochi card module, handling decks found!")
+        # Open the deck.
+        def mochi_deck_handler(mochi_file: Path) -> None | DataEntry | DataTree:
+            if mochi_file.suffix != ".mochi":
+                return None
+            print("yes!")
+            loaded_mochi = mochi_cards_deck.MochiFile.load_file(mochi_file)
+            decks = loaded_mochi.decks()
+            trees = []
+            for d in decks:
+                print(d)
+            for t in loaded_mochi.templates():
+                print(t)
+        FILE_DATA_PRONUNCIATION_HANDLERS.append(mochi_deck_handler)
 except ImportError:
     pass
     print("Skipping handling of mochi decks, consider setting PYTHONPATH to find the module to enable loading.")

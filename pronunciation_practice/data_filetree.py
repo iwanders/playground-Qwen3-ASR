@@ -7,7 +7,6 @@ from dataclasses import dataclass
 
 import json
 
-
 class FileDataEntry(DataEntry):
     def __init__(self, transcript_path: Path, audio_path: Path):
         self._audio_path = audio_path
@@ -25,12 +24,39 @@ class FileDataEntry(DataEntry):
          
     def audio_path(self) -> Path:
         return self._audio_path
-    
+
+
+
+# This is an extension point.
+FILE_DATA_PRONUNCIATION_HANDLERS = [
+    # f(Path) -> None | DataEntry | DataTree
+]
+
+
+try:
+    import mochi_cards_deck
+    print("found mochi card module, handling decks found!")
+    # Open the deck.
+    def mochi_deck_handler(mochi_file: Path) -> None | DataEntry | DataTree:
+        if mochi_file.suffix != ".mochi":
+            return None
+        print("yes!")
+        loaded_mochi = mochi_cards_deck.MochiFile.load_file(mochi_file)
+        decks = loaded_mochi.decks()
+        for d in decks:
+            print(d)
+        for t in loaded_mochi.templates():
+            print(t)
+    FILE_DATA_PRONUNCIATION_HANDLERS.append(mochi_deck_handler)
+except ImportError:
+    pass
+    print("Skipping handling of mochi decks, consider setting PYTHONPATH to find the module to enable loading.")
+
 
 class FileDataTree(DataTree): 
     def __init__(self, directory: Path, name: str | None=None):
         directory = directory.absolute().resolve() 
-        self._children : list[FileDataTree] = []
+        self._children : list[DataTree] = []
         self._entries : list[DataEntry] = []
         if name is None:
             self._name = directory.stem
@@ -48,11 +74,20 @@ class FileDataTree(DataTree):
             if dir_member.is_file():
                 filename = directory / dir_member
                 transcript_file = Path( directory / (dir_member.name.rsplit(".")[0] + ".json"))
+                # this is the standard use case where it handles foo.{wav,mp3} with foo.json adjacent.
                 if (dir_member.name.endswith(".wav") or dir_member.name.endswith(".mp3")) and transcript_file.is_file():
                     #print("found plausible entry")
                     file_path =  filename
                     #print(f"  File: {file_path}")
                     self._entries.append(FileDataEntry(transcript_path=transcript_file, audio_path=filename))
+                for handler in FILE_DATA_PRONUNCIATION_HANDLERS:
+                    res = handler(dir_member)
+                    if res:
+                        if isinstance(res, DataEntry):
+                            self._entries.append(res)
+                        if isinstance(res, DataTree):
+                            self._children.append(res)
+                        
         # Call a prune to discard directories without entries.
         self._prune()
         # Sort by name.

@@ -52,3 +52,4 @@ class DataTree(ABC):
 class PracticeConfig(BaseModel):
     skip_tokens: list[int] = []
     language: str
+    language_asr: str | None

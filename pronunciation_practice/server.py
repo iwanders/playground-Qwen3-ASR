@@ -82,6 +82,9 @@ async def websocket_handler(request):
                 "audio_fragment": [audio_waveform],
                 "topk": 20,
             }
+            if request.app["config"].language_asr:
+                payload["language"] = request.app["config"].language_asr
+            #print(payload)
             task = AsyncTask(type=task_type, payload=payload)
             def pipeline_entry(data):
                 f = pipeline_worker.enqueue(data)
@@ -91,7 +94,7 @@ async def websocket_handler(request):
                     r = str(e)
                 return r
             result = await loop.run_in_executor(None, pipeline_entry, task)
-            print(f"  result was: {result}")
+            #print(f"  result was: {result}")
             await ws.send_str(result)
             # This is a float32 array.
             # Cool, convert this into ehm, the actual samples, and dispatch to the pipeline?

@@ -1,5 +1,8 @@
 pronunciation_practice:
+  # Language specified to the tokenizer for expected_tokens.
   language: english
+  # Language specified to the actual ASR audio samples, empty leads to automatic detection.
+  #language_asr: english
   skip_tokens:
     # Allows skipping over tokens in the scoring function.
     - 11 # ,

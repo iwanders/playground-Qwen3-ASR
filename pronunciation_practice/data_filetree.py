@@ -20,7 +20,7 @@ class FileDataEntry(DataEntry):
     def text(self) -> list[str]:
         return [self._transcript]
          
-    def audio(self) -> Path | bytes:
+    def audio_path(self) -> Path:
         return self._audio_path
     
 

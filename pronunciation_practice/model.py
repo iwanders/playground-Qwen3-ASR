@@ -14,7 +14,7 @@ class DataEntry(ABC):
         pass
         
     @abstractmethod
-    def audio(self) -> Path | bytes:
+    def audio_path(self) -> Path:
         pass
     
 class DataTree(ABC):

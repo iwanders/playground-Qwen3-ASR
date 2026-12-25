@@ -36,9 +36,9 @@
                 {{ z }}
             </p>
         {% endfor %}
-        {% if learnable  %}
+        {% if item  %}
         <p>
-            <audio controls src="/download/{{ learnable.audio }}" id="reference_audio" autoplay ></audio>
+            <audio controls src="/download/{{ path_without_entry }}" id="reference_audio" autoplay ></audio>
 
             <button id="uploadReference">Upload Reference Audio</button>
         </p>

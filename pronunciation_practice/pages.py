@@ -40,6 +40,7 @@ def render_page(request, path):
             "previous_item": content.previous_item,
             "parent_item": content.parent_item,
             "path_here": "/entry" + ("/" if path else "") + path,
+            "path_without_entry": path,
             "str": str,
         }
     rendered_output = template.render(data)
@@ -48,15 +49,18 @@ def render_page(request, path):
 
 def landing(request) -> web.Response:
     return render_page(request, "")
- 
-def page_tree(request) -> web.Response:
-    return render_page(request, path = request.path)
- 
+
 def page_entry(request) -> web.Response:
     return render_page(request, path = request.path)
-    
 
-# template = env.get_template("landing.html")
-# data = { }
-# rendered_output = template.render(data)
-# return web.Response(text=rendered_output, content_type = "text/html")
+def page_download(request) -> web.Response:
+    path = request.path
+    if path.startswith("/download/"):
+        path = path[len("/download/"):]
+    # Perform the lookup.
+    content : TreePosition | None = determine_tree_position(request.app["content"], path)
+    if content is None:
+        raise web.HTTPNotFound(text=f"Item {path} not found")
+    if isinstance(content.item, DataTree):
+        raise web.HTTPNotFound(text=f"{path} is not downloadable, it is a directory.")
+    return web.FileResponse(content.item.audio_path())

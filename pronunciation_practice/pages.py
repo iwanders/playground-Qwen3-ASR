@@ -12,10 +12,6 @@ THIS_PATH = Path(__file__).parent.absolute()
 env = Environment(loader=FileSystemLoader(THIS_PATH/"templates"))
 
 
-
-
-
-
 def render_page(request, path):
     if path.startswith("/entry/"):
         path = path[len("/entry/"):]
@@ -25,15 +21,19 @@ def render_page(request, path):
         raise web.HTTPNotFound(text=f"Item {path} not found")
 
 
+    expected_tokens = None
     if isinstance(content.item, DataTree):
         template = env.get_template("landing.html")
 
     elif isinstance(content.item, DataEntry):
         template = env.get_template("entry.html")
+        
+        # this is an entry... which means that we should have tokens on hand that we don't have yet.
+        config = request.app["config"]
+        expected_tokens = request.app["pipeline"]._worker._pipeline.expected_tokens(text=content.item.token_text(), language=config.language)
     else:
         raise NotImplementedError("dont have page template, item was incorrect type?")
 
-    print(content)
     data = {
             "item": content.item,
             "next_item": content.next_item,
@@ -41,6 +41,7 @@ def render_page(request, path):
             "parent_item": content.parent_item,
             "path_here": "/entry" + ("/" if path else "") + path,
             "path_without_entry": path,
+            "expected_tokens": expected_tokens,
             "str": str,
         }
     rendered_output = template.render(data)
@@ -54,9 +55,8 @@ def page_entry(request) -> web.Response:
     return render_page(request, path = request.path)
 
 def page_download(request) -> web.Response:
-    path = request.path
-    if path.startswith("/download/"):
-        path = path[len("/download/"):]
+    path = request.path.removeprefix("/download/")
+    
     # Perform the lookup.
     content : TreePosition | None = determine_tree_position(request.app["content"], path)
     if content is None:

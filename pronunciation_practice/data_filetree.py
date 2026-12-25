@@ -20,6 +20,9 @@ class FileDataEntry(DataEntry):
     def text(self) -> list[str]:
         return [self._transcript]
          
+    def token_text(self) ->  str :
+        return self._transcript
+         
     def audio_path(self) -> Path:
         return self._audio_path
     

@@ -31,12 +31,13 @@
         {% endif %}
     </nav>
     <section class="learnable-content">
-        {% for z in texts %}
+        {% if item  %}
+        {% for z in item.text() %}
             <p>
                 {{ z }}
             </p>
         {% endfor %}
-        {% if item  %}
+
         <p>
             <audio controls src="/download/{{ path_without_entry }}" id="reference_audio" autoplay ></audio>
 

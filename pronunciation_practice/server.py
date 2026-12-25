@@ -67,24 +67,20 @@ async def websocket_handler(request):
         elif msg.type == aiohttp.WSMsgType.ERROR:
             print(f'ws connection closed with exception {ws.exception()}')
         elif msg.type == aiohttp.WSMsgType.BINARY:
-            #waveform, sample_rate = torchaudio.load(msg.data)
-            #audio_handler.write(msg.data) 
-            #for waveform in decoder: 
-            #    print(f"Got waveform that was {len(waveform)} long at  Hz.")
-            #print(f"Got packed of {len(msg.data)} long")
             task_type = TaskType.ASR_CHUNK_SCORES
-            # task_type = TaskType.ASR_CHUNK
-            # asr_chunk(self, audio_fragment, time_shift: float = 0.0)
-             
-          
+
+
             audio_waveform = np.frombuffer(msg.data, dtype=np.float32) 
+
+            # Lets get the top 20 elements, and specify the language if set.
             payload = {
                 "audio_fragment": [audio_waveform],
                 "topk": 20,
             }
             if request.app["config"].language_asr:
                 payload["language"] = request.app["config"].language_asr
-            #print(payload)
+
+            # Dispatch this to the pipeline worker
             task = AsyncTask(type=task_type, payload=payload)
             def pipeline_entry(data):
                 f = pipeline_worker.enqueue(data)
@@ -93,11 +89,10 @@ async def websocket_handler(request):
                 except Exception as e:
                     r = str(e)
                 return r
+            # And wait until that's all done.
             result = await loop.run_in_executor(None, pipeline_entry, task)
             #print(f"  result was: {result}")
             await ws.send_str(result)
-            # This is a float32 array.
-            # Cool, convert this into ehm, the actual samples, and dispatch to the pipeline?
              
     print('websocket connection closed')
 
@@ -166,7 +161,8 @@ if __name__ == '__main__':
     # Add subcommands
     subparsers = parser.add_subparsers(dest="command", help="sub-command help")
     
-    asr_model_id = "Qwen/Qwen3-ASR-0.6B-hf"
+    #asr_model_id = "Qwen/Qwen3-ASR-0.6B-hf"
+    asr_model_id = "Qwen/Qwen3-ASR-1.7B-hf"
     aligner_model_id = "Qwen/Qwen3-ForcedAligner-0.6B-hf"
     parser_run_asr_aligned = subparsers.add_parser("server", help="run asr with alignment")
     parser_run_asr_aligned.add_argument("--allow-download", dest="local_files_only", default=True, action="store_false")

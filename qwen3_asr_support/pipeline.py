@@ -367,11 +367,10 @@ class AlignedASR:
 
         # Load to the good device.
         self.asr_model = model_to(self.asr_model, self._good_device)
-            
         inputs = self.asr_processor.apply_transcription_request(audio=wav_list, language=language)
         inputs = inputs.to(self.asr_model.device, self.asr_model.dtype)
         with torch.inference_mode(): 
-            output_dict = self.asr_model.generate(**inputs, max_new_tokens=256,output_scores=True, return_dict_in_generate=True)
+            output_dict = self.asr_model.generate(**inputs, max_new_tokens=256, output_scores=True, return_dict_in_generate=True)
         
         # Offload back to the cpu.
         if self._offload_immediately:
@@ -379,8 +378,11 @@ class AlignedASR:
 
         output_ids = output_dict["sequences"]
         output_scores = output_dict["scores"]
+        # This stuff here basically extracts the last 'n' tokens... but the language token is two before these.
         generated_ids = output_ids[:, inputs["input_ids"].shape[1]:]
+        #print(generated_ids)
         parsed = self.asr_processor.decode(generated_ids, return_format="parsed")[0]
+        #print(output_ids)
         transcript = parsed["transcription"]
         language = parsed["language"] or "English"
 

@@ -98,18 +98,18 @@ async def websocket_handler(request):
 
     return ws
 
-
-app = web.Application()
-app.add_routes([
-                web.get('/', handle),
-                web.get('/main.js', handle),
-                web.get('/entry/{path:.+}', handle),
-                #web.get('/entry/{path:.+}', handle),
-                web.get('/download/{path:.+}', handle),
-                web.get('/ws', websocket_handler)])
-app.router.add_static('/assets', path=THIS_PATH / "assets", show_index=True)
-
 def run_server(args):
+
+    
+    app = web.Application()
+    app.add_routes([
+                    web.get('/', handle),
+                    web.get('/main.js', handle),
+                    web.get('/entry/{path:.+}', handle),
+                    #web.get('/entry/{path:.+}', handle),
+                    web.get('/download/{path:.+}', handle),
+                    web.get('/ws', websocket_handler)])
+    app.router.add_static('/assets', path=THIS_PATH / "assets", show_index=True)
 
     with args.config.open() as f:
         d = yaml.safe_load(f.read())
@@ -117,6 +117,12 @@ def run_server(args):
 
     app["config"] = config
     
+
+
+    # Parse the data tree and mount it into the application.
+    content = FileDataTree(args.data_dir)
+    app["content"] = content
+
     
     if not args.skip_pipeline:
         align = args.align
@@ -147,24 +153,10 @@ def run_server(args):
 
     web.run_app(app, port=port, ssl_context=ssl_context)
 
-
-if __name__ == '__main__':
-    # Create a parser with some subcommands
-    parser = argparse.ArgumentParser(description="asr server")
-    _ = parser.add_argument(
-        "-v",
-        "--verbose",
-        help="Enable verbose output",
-        action="store_true",
-        default=False,
-    ) 
-    # Add subcommands
-    subparsers = parser.add_subparsers(dest="command", help="sub-command help")
-    
+def inject_practice_server_args(parser_run_asr_aligned, asr_model_id = "Qwen/Qwen3-ASR-1.7B-hf", aligner_model_id = "Qwen/Qwen3-ForcedAligner-0.6B-hf"):
     #asr_model_id = "Qwen/Qwen3-ASR-0.6B-hf"
-    asr_model_id = "Qwen/Qwen3-ASR-1.7B-hf"
-    aligner_model_id = "Qwen/Qwen3-ForcedAligner-0.6B-hf"
-    parser_run_asr_aligned = subparsers.add_parser("server", help="run asr with alignment")
+    
+    
     parser_run_asr_aligned.add_argument("--allow-download", dest="local_files_only", default=True, action="store_false")
     parser_run_asr_aligned.add_argument("--reduce-memory", default=False, action="store_true")
     parser_run_asr_aligned.add_argument("--asr-model", type=str, help="The asr model to use %(default)s", default=asr_model_id)
@@ -184,12 +176,26 @@ if __name__ == '__main__':
     parser_run_asr_aligned.set_defaults(func=run_server)
 
 
+    
+
+
+if __name__ == '__main__':
+    # Create a parser with some subcommands
+    parser = argparse.ArgumentParser(description="asr server")
+    _ = parser.add_argument(
+        "-v",
+        "--verbose",
+        help="Enable verbose output",
+        action="store_true",
+        default=False,
+    ) 
+    # Add subcommands
+    subparsers = parser.add_subparsers(dest="command", help="sub-command help")
+    
+    parser_run_asr_aligned = subparsers.add_parser("server", help="run asr with alignment")
+    inject_practice_server_args(parser_run_asr_aligned)
 
     args = parser.parse_args()
-
-    # Parse the data tree and mount it into the application.
-    content = FileDataTree(args.data_dir)
-    app["content"] = content
 
     # Execute the selected command's function
     if args.command:

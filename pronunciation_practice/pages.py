@@ -40,6 +40,7 @@ def render_page(request, path):
             "previous_item": content.previous_item,
             "parent_item": content.parent_item,
             "path_here": "/entry" + ("/" if path else "") + path,
+            "path_here_split" : path.split("/"),
             "path_without_entry": path,
             "expected_tokens": expected_tokens,
             "str": str,

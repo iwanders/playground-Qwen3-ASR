@@ -153,7 +153,7 @@ def run_server(args):
 
     web.run_app(app, port=port, ssl_context=ssl_context)
 
-def inject_practice_server_args(parser_run_asr_aligned, asr_model_id = "Qwen/Qwen3-ASR-1.7B-hf", aligner_model_id = "Qwen/Qwen3-ForcedAligner-0.6B-hf"):
+def inject_practice_server_args(parser_run_asr_aligned, asr_model_id = "Qwen/Qwen3-ASR-1.7B-hf", aligner_model_id = "Qwen/Qwen3-ForcedAligner-0.6B-hf", default_config_path: Path = Path(THIS_PATH / "config.yaml")):
     #asr_model_id = "Qwen/Qwen3-ASR-0.6B-hf"
     
     
@@ -165,7 +165,7 @@ def inject_practice_server_args(parser_run_asr_aligned, asr_model_id = "Qwen/Qwe
     parser_run_asr_aligned.add_argument("--ssl-port",  type=int,  default=8001, help="Port to bind to when using ssl" )
     parser_run_asr_aligned.add_argument("--align", dest="align", default=False, action="store_true", help="Enable alignment")
     parser_run_asr_aligned.add_argument("--idle-duration",  type=float,  default=30, help="The idle duration after which the model is moved to cpu." )
-    parser_run_asr_aligned.add_argument("--config",  type=Path,  default=Path(THIS_PATH / "config.yaml"), help="The configuration file to load." )
+    parser_run_asr_aligned.add_argument("--config",  type=Path,  default=default_config_path, help="The configuration file to load." )
     parser_run_asr_aligned.add_argument("--dump-tokenizer",   default=False, action="store_true", help="dump tokenizer to /tmp/" )
     parser_run_asr_aligned.add_argument("data_dir",   nargs="?", default=Path(".."), help="Directory in which to find the data." )
     

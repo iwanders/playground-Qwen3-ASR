@@ -18,9 +18,7 @@
     }
 </style>
 {% endblock %}
-{% block page_crumb %}
- <a href="{{ path_here }}/..">{{ parent_item.name() }}</a> - <a href="{{ path_here }}">Learn {{ item.name() }}</a>
-{% endblock %}
+
 {% block content %}
     <nav class="learnable-nav">
         {% if previous_item %}

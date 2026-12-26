@@ -45,7 +45,19 @@
 </head>
 <body>
     <p>
-        <a href="/">home</a> - {% block page_crumb %}{% endblock %}
+        <a href="/">home</a> -
+        {% set ns = namespace(path='') %}
+        {% if path_here_split %}
+            {% for segment in path_here_split if segment  %}
+              {% set ns.path = ns.path + '/' + segment %}
+                {% if loop.last %}
+                  / <span aria-current="page">{{ segment | replace('-', ' ') | title }}</span>
+                {% else %}
+                  / <a href="/entry{{ ns.path }}">{{ segment | replace('-', ' ') | title }}</a>
+                {% endif %}
+            {% endfor %}
+        {% endif %}
+        {% block page_crumb %}{% endblock %}
     </p>
     <!-- Persistent Header -->
 

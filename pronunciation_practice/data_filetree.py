@@ -103,7 +103,7 @@ class FileDataTree(DataTree):
         # Children can only be removed if both their children and entries lists are empty.
         children_delete = set()
         for c in self._children:
-            if c._prune():
+            if hasattr(c, "_prune") and c._prune():
                 children_delete.add(c)
         self._children = [c for c in self._children if c not in children_delete]
         return self._entries == [] and self._children == []

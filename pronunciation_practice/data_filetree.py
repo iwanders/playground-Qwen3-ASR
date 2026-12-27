@@ -16,6 +16,9 @@ class FileDataEntry(DataEntry):
     def name(self) -> str:
         return self._audio_path.stem
          
+    def id(self) -> str:
+        return self._audio_path.stem
+         
     def text(self) -> list[str]:
         return [self._transcript]
          
@@ -65,6 +68,7 @@ class FileDataTree(DataTree):
             self._name = directory.stem
         else:
             self._name = name
+        self._id = self._name
         # We search, directories become a tree.
         # Files with .{wav,mp3} + .json become data entries.
         for dir_member in directory.iterdir():
@@ -118,6 +122,9 @@ class FileDataTree(DataTree):
         
     def name(self) -> str:
         return self._name
+        
+    def id(self) -> str:
+        return self._id
 
 
     def rtree(self, indent=0):
@@ -147,7 +154,7 @@ def determine_tree_position(content: FileDataTree, path) -> TreePosition | None:
         found = False
         children = content.children()
         for i, c in enumerate(children):
-            if c.name() == chunked[0]:
+            if c.id() == chunked[0]:
                 found = True
                 if chunked:
                     chunked = chunked[1:]
@@ -159,7 +166,7 @@ def determine_tree_position(content: FileDataTree, path) -> TreePosition | None:
         if not found:
             entries = content.entries()
             for i, e in enumerate(entries):
-                if e.name() == chunked[0]:
+                if e.id() == chunked[0]:
                     found = True
                     if chunked:
                         chunked = chunked[1:]

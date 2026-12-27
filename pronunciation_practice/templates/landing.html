@@ -4,13 +4,13 @@
     Children:
   <ul>
   {% for child in item.children() %}
-    <li><a href="{{ path_here }}/{{ child.name() }}">{{ child.name() }}</a></li>
+    <li><a href="{{ path_here }}/{{ child.id() }}">{{ child.name() }}</a></li>
   {% endfor %}
   </ul>
   Entries:
   <ul>
   {% for entry in item.entries() %}
-    <li><a href="{{ path_here }}/{{  entry.name() }}">{{ entry.name() }} </a></li>
+    <li><a href="{{ path_here }}/{{  entry.id() }}">{{ entry.name() }} </a></li>
   {% endfor %}
   </ul>
 {% endblock %}

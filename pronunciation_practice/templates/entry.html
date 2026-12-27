@@ -22,10 +22,10 @@
 {% block content %}
     <nav class="learnable-nav">
         {% if previous_item %}
-        <a class="learnable-prev" href="{{ previous_item.name() }}">Previous Learnable</a>
+        <a class="learnable-prev" href="{{ previous_item.id() }}">Previous Learnable</a>
         {% endif %}
         {% if next_item %}
-        <a class="learnable-next" href="{{ next_item.name() }}">Next Learnable</a>
+        <a class="learnable-next" href="{{ next_item.id() }}">Next Learnable</a>
         {% endif %}
     </nav>
     <section class="learnable-content">

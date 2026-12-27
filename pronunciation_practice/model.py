@@ -6,9 +6,16 @@ from pathlib import Path
 
 class DataEntry(ABC):
     @abstractmethod
+    def id(self) -> str:
+        """
+            The id for this entry, used in the paths.
+        """
+        pass
+
+    @abstractmethod
     def name(self) -> str:
         """
-            Then name of this entry, use in the path and label name.
+            Then name of this entry, used to display in the page.
         """
         pass
         
@@ -36,6 +43,20 @@ class DataEntry(ABC):
     
 class DataTree(ABC):
     @abstractmethod
+    def id(self) -> str:
+        """
+            The id for this entry, used in the paths.
+        """
+        pass
+
+    @abstractmethod
+    def name(self) -> str:
+        """
+            The name, used in the pages.
+        """
+        pass
+
+    @abstractmethod
     def children(self) -> list["DataTree"]:
         pass
 
@@ -43,10 +64,6 @@ class DataTree(ABC):
     def entries(self) -> list[DataEntry]:
         pass
         
-    @abstractmethod
-    def name(self) -> str:
-        pass
-
 
 
 class PracticeConfig(BaseModel):

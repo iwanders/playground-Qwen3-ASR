@@ -122,9 +122,11 @@
           progressColor: '#383351',
           url: audio_filename,
           minPxPerSec: 100,
+          mediaControls: true,
 
           // https://github.com/katspaugh/wavesurfer.js/issues/2738#issuecomment-3245624129
-          backend: "WebAudio",
+          //backend: "WebAudio",
+          backend: "MediaElement", // claimed to be faster in  https://github.com/katspaugh/wavesurfer.js/discussions/3766
           plugins: [regions,
               ZoomPlugin.create({
                 // the amount of zoom per wheel step, e.g. 0.5 means a 50% magnification per scroll

@@ -8,6 +8,8 @@ import aiohttp
 from pathlib import Path
 import argparse
 import sys
+import gzip
+import mimetypes
 
 
 import asyncio
@@ -34,12 +36,21 @@ async def serve_aligned(request):
     with open(THIS_PATH/"aligned_view.html") as f:
         raw_page = f.read()
     audio_filename = request.app["files"][name]
-    raw_page =  raw_page.replace("this_is_our_awesome_audio_filename.mp3", audio_filename)
-    raw_page =  raw_page.replace("this_is_the_aligned_file.json", name)
+    raw_page =  raw_page.replace("this_is_our_awesome_audio_filename.mp3", name)
+    raw_page =  raw_page.replace("this_is_the_aligned_file.json", audio_filename)
     return web.Response(text=raw_page, content_type = "text/html")
 
 async def serve_file(request):
     name = request.match_info.get('file', None)
+    if name.endswith("gz"):
+        # Its a gzipped file, but the frontend doesn't accept that, so lets just load it here, unzip and and then spit the decoded file back.
+        with gzip.open(app["directory"] / name) as f:
+            d = f.read()
+            # Next, pop the .gz, and determine the content type based on the extension.
+            name_no_ext = name.replace(".gz", "")
+            mime_type, encoding = mimetypes.guess_file_type(name_no_ext)
+            #print(content_type)
+            return web.Response(body=d, content_type=mime_type)
     
     return web.FileResponse(app["directory"] / name)
 
@@ -64,9 +75,13 @@ def run_server(args):
     
     for d, _, n in args.directory.walk():
         for f in n:
-            audio_candidate = f.replace(".json", ".mp3")
-            if f.endswith(".json") and audio_candidate in n:
-                values.append((f, audio_candidate))
+            json_candidate = f.replace(".mp3", ".json")
+            json_gz_candidate = f.replace(".mp3", ".json.gz")
+            if f.endswith(".mp3"):
+                if (json_candidate in n):
+                    values.append((f, json_candidate))
+                elif (json_gz_candidate in n):
+                    values.append((f, json_gz_candidate))
     values = sorted(values)
     app["files"] = dict(values)
 

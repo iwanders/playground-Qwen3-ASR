@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 
 import common  # noqa: F401, I001
+import gzip
 
 import argparse 
 import logging
@@ -17,14 +18,20 @@ def run_asr_aligned(args):
         output_dir : Path = args.output_dir if args.output_dir else f.parent
         output_filename = f.stem
         output_dir.mkdir(parents=True, exist_ok=True)
-        output_dest = output_dir / f"{output_filename}.json"
+        suffix = ""
+        if args.gzip:
+            suffix += ".gz"
+        output_dest = output_dir / f"{output_filename}.json{suffix}"
         if not args.overwrite and output_dest.exists():
             logger.info(f"skipping {output_dest}, file already exists and not overwriting.")
             continue
         logger.info(f"Processing {f}, writing to {output_dest}")
         r =  pipeline.process(f, language=args.language, force_vad=args.force_vad, checkpoint_dir=args.checkpoint_dir)
-        # print(r)
-        with open(output_dest, "w") as f:
+
+        
+        
+        open_func = gzip.open if args.gzip else open
+        with open_func(output_dest, "wt") as f:
             as_json = r.model_dump_json(indent=2)
             f.write(as_json)
 
@@ -90,6 +97,7 @@ if __name__ == "__main__":
     parser_run_asr_aligned.add_argument("--aligner-model", type=str, help="The aligner model to use %(default)s", default=aligner_model_id)
     parser_run_asr_aligned.add_argument("--force-vad", default=False, help="Force VAD to always run. %(default)s", action="store_true")
     parser_run_asr_aligned.add_argument("--overwrite", default=False, help="Overwrite existing files instead of skipping them. %(default)s", action="store_true")
+    parser_run_asr_aligned.add_argument("-z", "--gzip", default=False, help="Write gzipped files %(default)s", action="store_true")
     parser_run_asr_aligned.add_argument("--checkpoint-dir", default=None, help="If set, use this directory to write checkpoints that can be resumed from. %(default)s", type=Path)
     parser_run_asr_aligned.add_argument("files",
         nargs='+',

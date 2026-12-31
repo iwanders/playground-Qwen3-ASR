@@ -7,6 +7,8 @@ import logging
 from pathlib import Path
 import json
 
+logger = logging.getLogger(__name__)
+
 from qwen3_asr_support.pipeline import AlignedASR
 
 def run_asr_aligned(args):
@@ -17,10 +19,11 @@ def run_asr_aligned(args):
         output_dir.mkdir(parents=True, exist_ok=True)
         output_dest = output_dir / f"{output_filename}.json"
         if not args.overwrite and output_dest.exists():
-            print(f"skipping {output_dest}, file exists")
+            logger.info(f"skipping {output_dest}, file already exists and not overwriting.")
             continue
+        logger.info(f"Processing {f}, writing to {output_dest}")
         r =  pipeline.process(f, language=args.language, force_vad=args.force_vad, checkpoint_dir=args.checkpoint_dir)
-        print(r)
+        # print(r)
         with open(output_dest, "w") as f:
             as_json = r.model_dump_json(indent=2)
             f.write(as_json)

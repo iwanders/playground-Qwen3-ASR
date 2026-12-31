@@ -323,7 +323,7 @@ class AlignedASR:
             
 
         for windex in range(len(wav_list)):
-            logger.debug(f"Processing chunk {windex} / {len(wav_list)}")
+            logger.info(f"Processing chunk {windex} / {len(wav_list)}")
             start_sample, end_sample, payload = wav_list[windex]
             #print("start_sample", start_sample, "end_sample", end_sample)
             c = self.asr_chunk(payload, time_shift = start_sample / WAV_SAMPLE_RATE, language=language)
